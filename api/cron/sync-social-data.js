@@ -11,6 +11,11 @@ const TIKTOK_ACCOUNTS = [
   "denzel.mursic",
   "denzelcovena",
   "darlinsweetthanggg",
+  "akira.illustrated",
+  "boys.dontcryanymore",
+  "lupedonrunit",
+  "cashhleavesidont",
+  "bitter.sweett1",
 ];
 
 const SPOTIFY_ARTIST_URL = "https://open.spotify.com/artist/5rUTMTQfmomgiE54kBHG0U";
