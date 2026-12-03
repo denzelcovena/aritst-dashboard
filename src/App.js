@@ -57,9 +57,11 @@ function accountStats(posts, range) {
   });
   return Object.values(m).map((a) => ({ ...a, avg: a.views / a.posts, eng: a.views ? a.inter / a.views : 0 }));
 }
-function rate(list, prevList) {
+function rate(list, prevList, names = []) {
   const mA = Math.max(...list.map((a) => a.avg), 1), mE = Math.max(...list.map((a) => a.eng), 0.0001);
-  return list.map((a) => {
+  const empty = names.filter((n) => !list.some((a) => a.name === n))
+    .map((n) => ({ name: n, posts: 0, views: 0, inter: 0, best: null, avg: 0, eng: 0 }));
+  return [...list, ...empty].map((a) => {
     const p = prevList.find((x) => x.name === a.name);
     return { ...a, score: Math.round(100 * (0.6 * (a.avg / mA) + 0.4 * (a.eng / mE))), trend: p && p.views ? ((a.views - p.views) / p.views) * 100 : null };
   }).sort((x, y) => y.score - x.score);
@@ -79,7 +81,7 @@ function AccountsList({ rows, limit }) {
   return (
     <div className="acctlist">
       {rows.slice(0, limit || rows.length).map((a, i) => {
-        const tier = a.score >= 70 ? ['Top', 'ok'] : a.score >= 40 ? ['Steady', 'warn'] : ['Needs work', 'bad'];
+        const tier = a.posts === 0 ? ['No posts', 'warn'] : a.score >= 70 ? ['Top', 'ok'] : a.score >= 40 ? ['Steady', 'warn'] : ['Needs work', 'bad'];
         return (
           <div className="acct" key={a.name}>
             <span className="rank">{i + 1}</span>
@@ -204,18 +206,18 @@ export default function App() {
   const evs = d.events.filter((e) => lchart.some((r) => r.k === e.event_date));
   const pdays = []; for (let k = cs; k <= range.end; k = addDays(k, 1)) pdays.push({ k, TikTok: ttBy[k] || 0, Other: manBy[k] || 0 });
 
-  const accts = rate(accountStats(posts, range), accountStats(posts, prev));
-  const wk = d.weekly[d.weekly.length - 1], wkPrev = d.weekly[d.weekly.length - 2];
   const accounts = [...new Set(posts.map((p) => p.account_name))].sort();
+  const accts = rate(accountStats(posts, range), accountStats(posts, prev), accounts);
+  const active = accts.filter((a) => a.posts > 0);
   const top = posts.filter((p) => inR(p.k, range) && (acctFilter === 'all' || p.account_name === acctFilter))
     .map((p) => ({ ...p, e: p.views ? ((p.likes || 0) + (p.comments || 0) + (p.shares || 0)) / p.views : 0 }))
     .sort((a, b) => (sort === 'views' ? (b.views || 0) - (a.views || 0) : sort === 'likes' ? (b.likes || 0) - (a.likes || 0) : b.e - a.e)).slice(0, 12);
 
   const readout = [];
   if (gain != null) readout.push(`Listeners are ${gain >= 0 ? 'up' : 'down'} ${num(Math.abs(gain))} over this range while ${countIn(range)} posts went out.`);
-  if (accts.length > 1) {
-    readout.push(`@${accts[0].name} is your strongest account at ${compact(accts[0].avg)} average views per post.`);
-    readout.push(`@${accts[accts.length - 1].name} is trailing at ${compact(accts[accts.length - 1].avg)}. Try its aesthetic on a stronger account's format.`);
+  if (active.length > 1) {
+    readout.push(`@${active[0].name} is your strongest account at ${compact(active[0].avg)} average views per post.`);
+    readout.push(`@${active[active.length - 1].name} is trailing at ${compact(active[active.length - 1].avg)}. Try its aesthetic on a stronger account's format.`);
   }
 
   const TITLES = {
@@ -293,7 +295,6 @@ export default function App() {
             <Tile label="Posts" value={countIn(range)} delta={pct(countIn(range), countIn(prev))} />
             <Tile label="TikTok views" value={compact(cur.v)} delta={pct(cur.v, old.v)} />
             <Tile label="Engagement" value={engNow.toFixed(1) + '%'} delta={pct(engNow, engOld)} />
-            <Tile label="Streams (latest week)" value={wk?.streams != null ? num(wk.streams) : '—'} delta={wk && wkPrev ? pct(wk.streams, wkPrev.streams) : null} />
           </div>
 
           <section className="card">
