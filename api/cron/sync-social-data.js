@@ -15,7 +15,7 @@ const TIKTOK_ACCOUNTS = [
   "boys.dontcryanymore",
   "lupedonrunit",
   "cashhleavesidont",
-  "bitter.sweett1",
+  "feelsbittersweett",
 ];
 
 const SPOTIFY_ARTIST_URL = "https://open.spotify.com/artist/5rUTMTQfmomgiE54kBHG0U";
