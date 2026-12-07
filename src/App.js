@@ -9,10 +9,9 @@ import {
 const GREEN = '#4ade80', AMBER = '#fbbf24', AXIS = { fill: '#8b8b93', fontSize: 11 };
 
 /* ---------- date + number helpers (local time, so Phoenix posts land on the right day) ---------- */
-const pad = (n) => String(n).padStart(2, '0');
-const key = (d) => { const x = new Date(d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
-const addDays = (k, n) => { const d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() + n); return key(d); };
-const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+const key = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' });
+const addDays = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
 const today = () => key(new Date());
 const inR = (k, r) => k >= r.start && k <= r.end;
 const num = (n) => (n ?? 0).toLocaleString();
